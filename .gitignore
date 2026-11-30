@@ -1,0 +1,9 @@
+# Editor and OS leftovers
+*~
+*.swp
+*.swo
+.DS_Store
+.directory
+
+# Backups install.sh makes, if one ever ends up inside the repo
+.rice-backup-*/

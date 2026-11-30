@@ -238,6 +238,8 @@ Kinetic effects ·
 [SilentSDDM](https://github.com/uiriansan/SilentSDDM) by uiriansan ·
 Wallpaper from Unsplash.
 
+My own configs and scripts are MIT licensed. Bundled themes, effects and the wallpaper keep their own licenses: see [LICENSE](LICENSE).
+
 <div align="center">
 
 ⭐ **If you like it, leave a star!**
