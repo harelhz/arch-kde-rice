@@ -96,6 +96,7 @@ function loadConfig() {
     cfg.ratio = clampRatio(toNumber(readConfig("MasterRatio", 50), 50) / 100);
     cfg.layout = Math.round(clamp(toNumber(readConfig("Layout", LAYOUT_GRID), LAYOUT_GRID), 0, LAYOUT_COUNT - 1));
     cfg.newAsMaster = toBool(readConfig("NewAsMaster", false), false);
+    cfg.debug = toBool(readConfig("Debug", false), false);
     cfg.avoidPanels = toBool(readConfig("AvoidFloatingPanels", false), false);
 }
 
@@ -263,8 +264,10 @@ function stateOf(e) {
     if (w.deleted || !w.output) return "hidden";
     if (w.minimized || !onCurrentActivity(w)) return "hidden";
     if (w.tile) return "user";
+    // KWin reports fullscreen (and sometimes maximized) windows as not
+    // movable/resizable; they still keep their slot.
     if (!enabled || e.floating || w.onAllDesktops || !w.desktops || w.desktops.length !== 1 ||
-        !w.resizeable || !w.moveable) {
+        (!maxOrFull(w) && (!w.resizeable || !w.moveable))) {
         return "float";
     }
     if (w.desktops[0].id !== visibleDesktop(w.output).id) return "hidden";
@@ -384,6 +387,11 @@ function collectGroups() {
 }
 
 function applyGeometry(w, r) {
+    if (cfg.debug && !sameRect(w.frameGeometry, r)) {
+        var o = w.frameGeometry;
+        log("DBG set [" + String(w.caption).slice(0, 12) + "] " + Math.round(o.x) + "," + Math.round(o.y) + " " +
+            Math.round(o.width) + "x" + Math.round(o.height) + " -> " + r.x + "," + r.y + " " + r.width + "x" + r.height);
+    }
     if (!sameRect(w.frameGeometry, r)) w.frameGeometry = r;
 }
 
@@ -425,6 +433,7 @@ function restoreFloating(e) {
         e.centerOnRestore = false;
     }
     e.floatGeo = null;
+    e.slot = null;
     applyGeometry(w, fitInto(g, area));
 }
 
@@ -458,9 +467,58 @@ function doRetile() {
                 e.floatGeo = (starting && sameRect(w.frameGeometry, rects[i])) ? null : copyRect(w.frameGeometry);
                 e.tiled = true;
             }
+            setSlot(e, rects[i]);
             applyGeometry(w, rects[i]);
         }
     }
+}
+
+function setSlot(e, r) {
+    if (!e.slot || !sameRect(e.slot, r)) e.fixes = 0;
+    e.slot = copyRect(r);
+    e.slotOutput = e.win.output ? e.win.output.name : "";
+}
+
+/*
+ * Some terminals resize themselves after they open (Ghostty applies its
+ * window-width/window-height once its font is loaded). KWin lets a floating
+ * Wayland window do that, which pulls it out of its tile. When a tiled
+ * window changes size on its own (same top-left, different size), put it
+ * back. KWin may keep either its top-left or its center while that happens.
+ * Plain moves (same size) and anything that changed screen are left to the
+ * normal handlers.
+ */
+function onGeometryChanged(id) {
+    var e = entries[id];
+    if (!e || busy || !e.tiled || !e.slot || e.interactive) return;
+    var w = e.win;
+    if (w.deleted || w.minimized || w.tile || maxOrFull(w)) return;
+    var now = Date.now();
+    // KWin resizes a window a moment before it reports it as maximized or
+    // fullscreen: never fight that.
+    if (now - e.stateChangeAt < 1500) return;
+    var g = w.frameGeometry;
+    if (sameRect(g, e.slot)) return;
+    var out = w.output ? w.output.geometry : null;
+    if (out && sameRect(g, out)) return;
+    if (sameRect(g, workArea(w.output, desktopOf(w)))) return;
+    if (Math.abs(g.width - e.slot.width) < 1 && Math.abs(g.height - e.slot.height) < 1) return;
+    if (!w.output || w.output.name !== e.slotOutput) return;
+
+    // A brand-new window telling us its real size: that is its normal size.
+    if (e.addedAt && now - e.addedAt < 5000 && e.floatGeo) {
+        var f = e.floatGeo;
+        e.floatGeo = makeRect(f.x + (f.width - g.width) / 2, f.y + (f.height - g.height) / 2, g.width, g.height);
+        naturalSizes[classKey(w)] = { width: g.width, height: g.height };
+    }
+    if (now - e.lastFix > 2000) e.fixes = 0;
+    if (e.fixes >= 3) return; // it insists (minimum size, size steps): let it be
+    e.fixes++;
+    e.lastFix = now;
+    if (cfg.debug) log("DBG [" + String(w.caption).slice(0, 12) + "] resized itself to " +
+                       Math.round(g.width) + "x" + Math.round(g.height) + ", putting it back");
+    busy = true;
+    try { applyGeometry(w, e.slot); } finally { busy = false; }
 }
 
 function anyInteractive() {
@@ -473,8 +531,10 @@ function anyInteractive() {
 function retile() {
     if (busy || anyInteractive()) return;
     busy = true;
+    var t0 = Date.now();
     try {
         doRetile();
+        if (cfg.debug) log("DBG retile " + (Date.now() - t0) + "ms");
     } catch (err) {
         log("error while tiling: " + err);
     } finally {
@@ -519,7 +579,13 @@ function track(w, isNew) {
         centerOnRestore: false,
         restoreHere: false,
         interactive: false,
-        drag: null
+        drag: null,
+        slot: null,          // tile rect we last gave it
+        slotOutput: "",
+        stateChangeAt: 0,    // when a maximize/fullscreen change started
+        fixes: 0,            // times we put it back after it resized itself
+        lastFix: 0,
+        addedAt: isNew ? Date.now() : 0
     };
     entries[id] = e;
     if (isNew && cfg.newAsMaster) order.unshift(id);
@@ -677,6 +743,10 @@ function hook(w) {
     w.quickTileModeChanged.connect(re);
     w.interactiveMoveResizeStarted.connect(function () { onDragStart(id); });
     w.interactiveMoveResizeFinished.connect(function () { onDragEnd(id); });
+    w.frameGeometryChanged.connect(function () { onGeometryChanged(id); });
+    var stateChanging = function () { var e = entries[id]; if (e) e.stateChangeAt = Date.now(); };
+    w.maximizedAboutToChange.connect(stateChanging);
+    w.fullScreenChanged.connect(stateChanging);
 }
 
 function onWindowAdded(w) {
