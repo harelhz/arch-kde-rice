@@ -46,7 +46,7 @@ My Arch Linux + KDE Plasma 6 setup — from the terminal to the wallpaper.
 
 <table>
   <tr>
-    <td align="center"><b>Dock</b> — Desert-Dock style, running-app indicators</td>
+    <td align="center"><b>Dock</b> — Desert-Dock style, running-app indicators, slides away when a window touches it</td>
     <td align="center"><b>Tray</b> — monochrome icons</td>
   </tr>
   <tr>
@@ -119,7 +119,7 @@ Tiling like Krohnkite, but only for terminal windows (`local/share/kwin/scripts/
 - Close or minimize back down to one and it returns to its original size and position
 - **Other apps are never touched** — opening a terminal over Firefox doesn't split Firefox
 - **Snap a terminal yourself** (<kbd>Meta</kbd> + arrows, or drag it to a screen edge) and it stays where you put it. Snap two to the left side and any other terminals tile on the right
-- Each monitor and virtual desktop tiles on its own; tiles fill the screen and the dock floats over them (an option keeps them clear of it)
+- Each monitor and virtual desktop tiles on its own; tiles fill the screen and the dock slides out of their way (an option keeps them clear of it instead)
 - Drag a tiled terminal onto another to swap them; drag the middle edge to change the split
 - Works with Ghostty, Konsole, kitty, Alacritty, WezTerm, foot and more — the list is editable
 
@@ -145,6 +145,7 @@ Layout (grid, master + stack, columns, rows), gap, split and the terminal list a
 - Burn-My-Windows: Focus, Glide
 - Slide Up
 - Plus built-ins turned on in `kwinrc`: blur, wobbly windows (drag lowered to 0.55 so windows settle after one small bounce instead of jiggling)
+- The dock is set to **Dodge windows**: it hides when a window touches it and comes back at the bottom edge. Its slide uses KWin's Sliding Popups effect, slowed to about 230 ms in / 180 ms out (`SlideInTime=460`, `SlideOutTime=360`, halved by the global animation speed of 0.5) so it glides instead of snapping
 
 **Alt+Tab switchers** (`local/share/kwin/tabbox`)
 - Glass Switch *(default)*

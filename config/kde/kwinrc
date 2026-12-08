@@ -34,6 +34,10 @@ OutScale=0.94
 Distance=40
 Duration=400
 
+[Effect-slidingpopups]
+SlideInTime=460
+SlideOutTime=360
+
 [Effect-wobblywindows]
 AdvancedMode=true
 Drag=55
