@@ -36,6 +36,7 @@ Duration=400
 
 [Effect-wobblywindows]
 AdvancedMode=true
+Drag=55
 ResizeWobble=false
 
 [Plugins]

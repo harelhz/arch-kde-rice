@@ -144,7 +144,7 @@ Layout (grid, master + stack, columns, rows), gap, split and the terminal list a
 - Kinetic: Fading Popups, Maximize, Scale, Squash
 - Burn-My-Windows: Focus, Glide
 - Slide Up
-- Plus built-ins turned on in `kwinrc`: blur, wobbly windows
+- Plus built-ins turned on in `kwinrc`: blur, wobbly windows (drag lowered to 0.55 so windows settle after one small bounce instead of jiggling)
 
 **Alt+Tab switchers** (`local/share/kwin/tabbox`)
 - Glass Switch *(default)*
@@ -222,6 +222,17 @@ pacman: ghostty starship fastfetch btop cava eza bat grc papirus-icon-theme
         inter-font ttf-jetbrains-mono ttf-jetbrains-mono-nerd kvantum
 AUR:    kwin-effect-rounded-corners sddm-silent-theme
 ```
+
+`kwin-effect-rounded-corners` is built against one exact KWin version. After every KWin update
+the corners silently disappear (the journal says the effect "needs to be rebuilt"). Fix:
+
+```
+yay -S --rebuild kwin-effect-rounded-corners
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect kwin4_effect_shapecorners
+```
+
+When the effect loads it turns off Breeze's own rounded corners and outline in `breezerc`
+so the two don't double up. That's why `config/kde/breezerc` has them off.
 
 </details>
 
