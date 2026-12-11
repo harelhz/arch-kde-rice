@@ -1,0 +1,52 @@
+#!/bin/bash
+# region-shot: screenshot a region to the clipboard with a plain selection
+# screen (no toolbars). Spectacle grabs the whole desktop with no UI, slurp
+# lets you drag a rectangle, then the region is cropped and copied.
+# Esc cancels. Bound to Meta+Shift+S.
+set -uo pipefail
+
+fallback() { exec spectacle -b -r -c -n; }   # the old behaviour
+if ! command -v slurp >/dev/null || ! command -v wl-copy >/dev/null; then fallback; fi
+
+tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/region-shot.XXXXXX") || fallback
+trap 'rm -rf "$tmp"' EXIT
+
+# Origin of the full-desktop image (top-left of all monitors). Only handle
+# scale 1; with fractional scaling, fall back to Spectacle's own selector.
+origin=$(kscreen-doctor -j 2>/dev/null | python3 -I -c '
+import json, sys
+outs = [o for o in json.load(sys.stdin)["outputs"] if o.get("enabled")]
+if not outs or any(abs(float(o.get("scale", 1)) - 1) > 1e-6 for o in outs):
+    sys.exit(1)
+print(min(o["pos"]["x"] for o in outs), min(o["pos"]["y"] for o in outs))
+') || fallback
+read -r ox oy <<<"$origin"
+
+# Grab first, so the shot shows the screen as it was when you pressed the key.
+# Spectacle runs with a throwaway config so it neither copies the full desktop
+# to the clipboard nor records this temp file as your last saved screenshot.
+mkdir -p "$tmp/cfg"
+printf '[General]\nclipboardGroup=PostScreenshotDoNothing\n' > "$tmp/cfg/spectaclerc"
+XDG_CONFIG_HOME="$tmp/cfg" spectacle -b -n -f -o "$tmp/full.png" >/dev/null 2>&1 || fallback
+[ -s "$tmp/full.png" ] || fallback
+
+# slurp draws its crosshair from XCURSOR_THEME, which KDE doesn't set, so it
+# would fall back to Adwaita. Use the KDE cursor theme so it's the same plus
+# cursor Spectacle shows.
+XCURSOR_THEME=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme 2>/dev/null)
+XCURSOR_SIZE=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorSize 2>/dev/null)
+export XCURSOR_THEME=${XCURSOR_THEME:-breeze_cursors} XCURSOR_SIZE=${XCURSOR_SIZE:-24}
+
+geom=$(slurp -b '#00000066' -c '#ffffffcc' -s '#00000000' -w 2) || exit 0   # Esc
+
+python3 -I - "$tmp/full.png" "$tmp/shot.png" "$geom" "$ox" "$oy" <<'EOF' || exit 1
+import re, sys
+from PIL import Image
+src, dst, geom, ox, oy = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
+x, y, w, h = map(int, re.match(r"(-?\d+),(-?\d+) (\d+)x(\d+)", geom).groups())
+if w < 1 or h < 1:
+    sys.exit(1)
+Image.open(src).crop((x - ox, y - oy, x - ox + w, y - oy + h)).save(dst)
+EOF
+
+wl-copy --type image/png < "$tmp/shot.png"

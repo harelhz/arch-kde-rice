@@ -304,7 +304,7 @@ switch to next activity=none,none,Switch to Next Activity
 switch to previous activity=none,none,Switch to Previous Activity
 toggle do not disturb=none,none,Toggle do not disturb
 
-[services][net.local.spectacle.desktop]
+[services][net.local.region-shot.desktop]
 _launch=Meta+Shift+S
 
 [services][org.kde.konsole.desktop]

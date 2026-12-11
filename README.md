@@ -66,6 +66,7 @@ My Arch Linux + KDE Plasma 6 setup — from the terminal to the wallpaper.
 - 🔀 **Custom Alt+Tab** — four switchers included; **Glass Switch** is the default
 - 🔵 **Rounded everything** — rounded window corners via `kwin-effect-rounded-corners`, borderless windows
 - 🎨 **Colored CLI** — `eza` for `ls`, `bat` for `cat` and man pages, `grc` for network tools, plus a colorizer for John the Ripper output
+- 📸 **Clean region screenshot** — **Meta+Shift+S** dims the screen and shows only a plus crosshair: no toolbars, no Accept/Cancel bar. Drag a rectangle and it's copied to the clipboard; Esc cancels. Spectacle grabs the screen in the background and [`slurp`](https://github.com/emersion/slurp) does the selection ([`local/bin/region-shot`](local/bin/region-shot))
 - 🔐 **Matching login screen** — SilentSDDM
 
 ## 🎨 Palette
@@ -187,7 +188,9 @@ arch-kde-rice/
 │   ├── plasma/        Desert-Dock, Orchis Plasma + look-and-feel
 │   ├── aurorae/       Orchis window decorations
 │   ├── color-schemes/
-│   └── kwin/          effects, Terminal Tiler script, Alt+Tab switchers
+│   ├── kwin/          effects, Terminal Tiler script, Alt+Tab switchers
+│   └── applications/  Meta+Shift+S shortcut entry for region-shot
+├── local/bin/         → ~/.local/bin/ (region-shot)
 ├── bash/rice.sh       → ~/.config/bash/rice.sh
 ├── wallpapers/        → ~/.local/share/wallpapers/arch-kde-rice/
 ├── sddm/              → /etc/sddm.conf.d/
@@ -222,6 +225,7 @@ Log out and back in afterwards. If something didn't apply, pick it in **System S
 ```
 pacman: ghostty starship fastfetch btop cava eza bat grc papirus-icon-theme
         inter-font ttf-jetbrains-mono ttf-jetbrains-mono-nerd kvantum
+        spectacle slurp wl-clipboard python-pillow
 AUR:    kwin-effect-rounded-corners sddm-silent-theme
 ```
 
