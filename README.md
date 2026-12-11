@@ -146,6 +146,7 @@ Layout (grid, master + stack, columns, rows), gap, split and the terminal list a
 - Slide Up
 - Plus built-ins turned on in `kwinrc`: blur, wobbly windows (drag lowered to 0.55 so windows settle after one small bounce instead of jiggling)
 - The dock is set to **Dodge windows**: it hides when a window touches it and comes back at the bottom edge. Its slide uses KWin's Sliding Popups effect, slowed to about 230 ms in / 180 ms out (`SlideInTime=460`, `SlideOutTime=360`, halved by the global animation speed of 0.5) so it glides instead of snapping
+- The dock's task manager has **Unhide when a window wants attention** turned off (`unhideOnAttention=false`), so an app asking for attention (such as Discord with an unread message) doesn't pin the dock over maximized windows. The highlight under its icon still shows when you bring the dock up
 
 **Alt+Tab switchers** (`local/share/kwin/tabbox`)
 - Glass Switch *(default)*
