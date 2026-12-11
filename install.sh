@@ -19,7 +19,8 @@ done
 
 if [ "$WITH_DEPS" = 1 ]; then
   sudo pacman -S --needed ghostty starship fastfetch btop cava eza bat grc \
-    papirus-icon-theme inter-font ttf-jetbrains-mono ttf-jetbrains-mono-nerd kvantum
+    papirus-icon-theme inter-font ttf-jetbrains-mono ttf-jetbrains-mono-nerd kvantum \
+    spectacle slurp wl-clipboard python-pillow
   if command -v yay >/dev/null; then
     yay -S --needed kwin-effect-rounded-corners sddm-silent-theme
   else
@@ -55,6 +56,11 @@ for d in plasma/desktoptheme plasma/look-and-feel kwin/effects kwin/scripts kwin
   mkdir -p "$HOME/.local/share/$d"; cp -a "$REPO/local/share/$d/." "$HOME/.local/share/$d/"
 done
 mkdir -p "$HOME/.local/share/icons"; cp -a "$REPO"/local/share/icons/*.svg "$HOME/.local/share/icons/"
+
+echo ">> clean region screenshot (Meta+Shift+S)"
+put "$REPO/local/bin/region-shot" "$HOME/.local/bin/region-shot"
+put "$REPO/local/share/applications/net.local.region-shot.desktop" "$HOME/.local/share/applications/net.local.region-shot.desktop"
+sed -i "s|/home/harel|$HOME|g" "$HOME/.local/share/applications/net.local.region-shot.desktop"
 
 echo ">> wallpaper"
 mkdir -p "$HOME/.local/share/wallpapers/arch-kde-rice"

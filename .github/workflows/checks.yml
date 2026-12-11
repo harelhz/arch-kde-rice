@@ -11,8 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: shellcheck install.sh and bash/rice.sh
-        run: shellcheck install.sh bash/rice.sh
+      - name: shellcheck install.sh, bash/rice.sh and local/bin/region-shot
+        run: shellcheck install.sh bash/rice.sh local/bin/region-shot
 
       - name: Terminal Tiler parses
         run: |
