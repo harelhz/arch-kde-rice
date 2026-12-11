@@ -22,3 +22,6 @@ custom-shader = /home/harel/.config/ghostty/shaders/hide-password-lock.glsl
 # Only redraw when the terminal changes; the shader doesn't animate.
 custom-shader-animation = false
 # <<< hide password lock <<<
+
+# No "Copied to clipboard" toast when copying (keeps the config-reload one)
+app-notifications = no-clipboard-copy

@@ -59,7 +59,7 @@ My Arch Linux + KDE Plasma 6 setup — from the terminal to the wallpaper.
 
 ## ✨ Highlights
 
-- 🪟 **Glass terminal** — Ghostty on pure black at 75% opacity, so the wallpaper shows through, with the Snazzy palette
+- 🪟 **Glass terminal** — Ghostty on pure black at 75% opacity, so the wallpaper shows through, with the Snazzy palette. No "Copied to clipboard" popup when you copy
 - ❯ **Two-line prompt** — `user@host in path on branch`, and the arrow turns **red** when the last command failed
 - 🎞️ **Kinetic animations** — springy open/close, maximize, squash and fading popups, at 0.5× animation speed for a snappy feel
 - 🧱 **Terminal Tiler** — my own KWin script: tiling for terminals only. One terminal keeps its normal size, open more and they split the screen into a grid, Firefox and everything else are left alone
