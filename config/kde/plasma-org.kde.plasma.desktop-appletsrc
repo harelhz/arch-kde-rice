@@ -66,6 +66,7 @@ plugin=org.kde.plasma.icontasks
 iconSpacing=3
 indicateAudioStreams=false
 launchers=applications:systemsettings.desktop,applications:com.mitchellh.ghostty.desktop,preferred://filemanager,applications:com.anthropic.Claude.desktop,applications:com.spotify.Client.desktop,applications:discord.desktop,applications:firefox.desktop
+unhideOnAttention=false
 
 [Containments][176][General]
 AppletOrder=179
